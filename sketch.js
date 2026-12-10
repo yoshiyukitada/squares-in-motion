@@ -71,22 +71,31 @@ function draw() {
         let e = ease(t);
 
         shape = lerp(cell.from, cell.to, e);
-        visibility = lerp(cell.visibleFrom, cell.visibleTo, e);
+        visibility = lerp(
+          cell.visibleFrom,
+          cell.visibleTo,
+          e
+        );
       }
 
-      let radius = lerp(0, min(cw, ch) / 2, shape);
-
-      // 白く消えるパーツ
       if (visibility > 0.01) {
         fill(0, 255 * visibility);
 
-        rect(
-          c * cw + 7,
-          r * ch + 7,
-          cw - 14,
-          ch - 14,
-          radius
-        );
+        const inset = 7;
+        const size = min(cw, ch) - inset * 2;
+
+        const cx = c * cw + cw / 2;
+        const cy = r * ch + ch / 2;
+
+        // 正方形から正円へ
+        // 中間の変形形状は作らない
+        if (shape < 0.5) {
+          rectMode(CENTER);
+          rect(cx, cy, size, size);
+        } else {
+          ellipseMode(CENTER);
+          ellipse(cx, cy, size, size);
+        }
       }
     }
   }
@@ -156,7 +165,6 @@ function chooseGroup() {
 
   activeGroup = selected;
 
-  // 消失・再出現・形状反転
   let action = random();
 
   for (let i of activeGroup) {
@@ -169,11 +177,9 @@ function chooseGroup() {
     cell.visibleTo = cell.visible;
 
     if (action < 0.16) {
-      // 黒いパーツが消える
       cell.visibleTo = 0;
     }
     else if (action < 0.29) {
-      // 消えたパーツが再出現
       cell.visibleTo = 1;
     }
   }
